@@ -1,10 +1,10 @@
-(function (vendetta) {
+(function (v) {
   "use strict";
 
-  const { findByProps } = vendetta.metro;
-  const { React, ReactNative } = vendetta.metro.common;
-  const { storage } = vendetta.plugin;
-  const { Forms } = vendetta.ui.components;
+  const { findByProps } = v.metro;
+  const { React, ReactNative } = v.metro.common;
+  const { storage } = v.plugin;
+  const { Forms } = v.ui.components;
 
   const { ScrollView, View, Text } = ReactNative;
   const { FormSection, FormSwitchRow, FormSliderRow, FormRow } = Forms;
@@ -51,42 +51,36 @@
 
   function applyNativeSet() {
     if (!MediaEngineActions) return;
-
-    if (MediaEngineActions.setInputVolume) {
-      MediaEngineActions.setInputVolume(storage.inputVolume);
-    }
-    if (MediaEngineActions.setVoiceActivityThreshold) {
-      MediaEngineActions.setVoiceActivityThreshold(storage.gateDb);
-    }
+    MediaEngineActions.setInputVolume?.(storage.inputVolume);
+    MediaEngineActions.setVoiceActivityThreshold?.(storage.gateDb);
 
     if (storage.rawBypass) {
-      if (MediaEngineActions.setNoiseSuppression) MediaEngineActions.setNoiseSuppression(false);
-      if (MediaEngineActions.setNoiseCancellation) MediaEngineActions.setNoiseCancellation(false);
-      if (MediaEngineActions.setEchoCancellation) MediaEngineActions.setEchoCancellation(false);
-      if (MediaEngineActions.setAutomaticGainControl) MediaEngineActions.setAutomaticGainControl(false);
+      MediaEngineActions.setNoiseSuppression?.(false);
+      MediaEngineActions.setNoiseCancellation?.(false);
+      MediaEngineActions.setEchoCancellation?.(false);
+      MediaEngineActions.setAutomaticGainControl?.(false);
     } else {
-      if (MediaEngineActions.setNoiseSuppression) MediaEngineActions.setNoiseSuppression(true);
-      if (MediaEngineActions.setEchoCancellation) MediaEngineActions.setEchoCancellation(true);
-      if (MediaEngineActions.setAutomaticGainControl) MediaEngineActions.setAutomaticGainControl(true);
+      MediaEngineActions.setNoiseSuppression?.(true);
+      MediaEngineActions.setEchoCancellation?.(true);
+      MediaEngineActions.setAutomaticGainControl?.(true);
     }
   }
 
   return {
-    onLoad: function () {
+    onLoad() {
       applyNativeSet();
     },
-    onUnload: function () {
-      if (MediaEngineActions) {
-        if (MediaEngineActions.setInputVolume) MediaEngineActions.setInputVolume(100);
-        if (MediaEngineActions.setEchoCancellation) MediaEngineActions.setEchoCancellation(true);
-        if (MediaEngineActions.setNoiseSuppression) MediaEngineActions.setNoiseSuppression(true);
-        if (MediaEngineActions.setAutomaticGainControl) MediaEngineActions.setAutomaticGainControl(true);
-      }
+    onUnload() {
+      if (!MediaEngineActions) return;
+      MediaEngineActions.setInputVolume?.(100);
+      MediaEngineActions.setEchoCancellation?.(true);
+      MediaEngineActions.setNoiseSuppression?.(true);
+      MediaEngineActions.setAutomaticGainControl?.(true);
     },
-    settings: function () {
-      const [, forceUpdate] = React.useReducer(function (x) { return x + 1; }, 0);
+    settings() {
+      const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
 
-      const selectSet = function (name) {
+      const selectSet = (name) => {
         const cfg = PREBUILT_SETS[name];
         if (!cfg) return;
         storage.activeSet = name;
@@ -96,17 +90,6 @@
         applyNativeSet();
         forceUpdate();
       };
-
-      const presetRows = Object.entries(PREBUILT_SETS).map(function (entry) {
-        const name = entry[0];
-        const cfg = entry[1];
-        return React.createElement(FormRow, {
-          key: name,
-          label: storage.activeSet === name ? "★ " + name + " (ACTIVE)" : name,
-          subLabel: cfg.subtitle,
-          onPress: function () { selectSet(name); },
-        });
-      });
 
       return React.createElement(
         ScrollView,
@@ -131,34 +114,45 @@
           React.createElement(
             Text,
             { style: { color: "#ff7597", fontSize: 12, marginTop: 4 } },
-            "Active: " + storage.activeSet + " • Gain: " + Math.round(storage.inputVolume) + "% • Gate: " + storage.gateDb + "dB"
+            `Active: ${storage.activeSet} • Gain: ${Math.round(storage.inputVolume)}% • Gate: ${storage.gateDb}dB`
           )
         ),
-        React.createElement(FormSection, { title: "PREBUILT SETS (1-TAP APPLY)" }, presetRows),
+        React.createElement(
+          FormSection,
+          { title: "PREBUILT SETS (1-TAP APPLY)" },
+          Object.entries(PREBUILT_SETS).map(([name, cfg]) =>
+            React.createElement(FormRow, {
+              key: name,
+              label: storage.activeSet === name ? `★ ${name} (ACTIVE)` : name,
+              subLabel: cfg.subtitle,
+              onPress: () => selectSet(name),
+            })
+          )
+        ),
         React.createElement(
           FormSection,
           { title: "LIVE NATIVE TUNING" },
           React.createElement(FormSliderRow, {
-            label: "Input Volume: " + Math.round(storage.inputVolume) + "%",
+            label: `Input Volume: ${Math.round(storage.inputVolume)}%`,
             value: storage.inputVolume,
             minimumValue: 50,
             maximumValue: 250,
             step: 5,
-            onValueChange: function (v) {
-              storage.inputVolume = v;
+            onValueChange: (val) => {
+              storage.inputVolume = val;
               storage.activeSet = "CUSTOM";
               applyNativeSet();
               forceUpdate();
             },
           }),
           React.createElement(FormSliderRow, {
-            label: "Hold Gate Threshold: " + storage.gateDb + " dB",
+            label: `Hold Gate Threshold: ${storage.gateDb} dB`,
             value: storage.gateDb,
             minimumValue: -75,
             maximumValue: -20,
             step: 1,
-            onValueChange: function (v) {
-              storage.gateDb = v;
+            onValueChange: (val) => {
+              storage.gateDb = val;
               storage.activeSet = "CUSTOM";
               applyNativeSet();
               forceUpdate();
@@ -168,8 +162,8 @@
             label: "Raw Mic Bypass (Disable Krisp / AEC / AGC)",
             subLabel: "Prevents Discord from muting or leveling loud peaks",
             value: storage.rawBypass,
-            onValueChange: function (v) {
-              storage.rawBypass = v;
+            onValueChange: (val) => {
+              storage.rawBypass = val;
               storage.activeSet = "CUSTOM";
               applyNativeSet();
               forceUpdate();
@@ -179,5 +173,5 @@
       );
     },
   };
-})(vendetta);
-      
+})(window.vendetta);
+                                               
