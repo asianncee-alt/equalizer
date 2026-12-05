@@ -1,0 +1,13 @@
+{
+  "name": "BazzVoiceRack",
+  "description": "Prebuilt Native Gain, Gate & Raw Bypass Sets for Revenge",
+  "authors": [
+    {
+      "name": "Bazz"
+    }
+  ],
+  "main": "index.js",
+  "vendetta": {
+    "icon": "ic_voice_chat_24px"
+  }
+}
