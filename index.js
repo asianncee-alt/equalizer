@@ -1,4 +1,4 @@
-(function () {
+var _p = (function () {
   const v = typeof vendetta !== "undefined" ? vendetta : window.vendetta;
   const { findByProps } = v.metro;
   const { React, ReactNative } = v.metro.common;
@@ -11,11 +11,36 @@
   const MediaEngineActions = findByProps("setInputVolume", "setNoiseSuppression");
 
   const PREBUILT_SETS = {
-    "ANTI-PC RAZOR": { subtitle: "220% Native Gain • -36dB Tight Gate • Raw Bypass", inputVolume: 220, gateDb: -36, rawBypass: true },
-    "MAX": { subtitle: "250% Max Native Gain • -36dB Gate • Raw Bypass", inputVolume: 250, gateDb: -36, rawBypass: true },
-    "UPFRONT": { subtitle: "240% Push • -34dB Fast Gate • Raw Bypass", inputVolume: 240, gateDb: -34, rawBypass: true },
-    "BEHIND": { subtitle: "175% Gain • -40dB Open Gate • Raw Bypass", inputVolume: 175, gateDb: -40, rawBypass: true },
-    "CLEAN MIC": { subtitle: "100% Natural Gain • -48dB Gate • Krisp/AEC On", inputVolume: 100, gateDb: -48, rawBypass: false },
+    "ANTI-PC RAZOR": {
+      subtitle: "220% Native Gain • -36dB Tight Gate • Raw Bypass",
+      inputVolume: 220,
+      gateDb: -36,
+      rawBypass: true,
+    },
+    "MAX": {
+      subtitle: "250% Max Native Gain • -36dB Gate • Raw Bypass",
+      inputVolume: 250,
+      gateDb: -36,
+      rawBypass: true,
+    },
+    "UPFRONT": {
+      subtitle: "240% Push • -34dB Fast Gate • Raw Bypass",
+      inputVolume: 240,
+      gateDb: -34,
+      rawBypass: true,
+    },
+    "BEHIND": {
+      subtitle: "175% Gain • -40dB Open Gate • Raw Bypass",
+      inputVolume: 175,
+      gateDb: -40,
+      rawBypass: true,
+    },
+    "CLEAN MIC": {
+      subtitle: "100% Natural Gain • -48dB Gate • Krisp/AEC On",
+      inputVolume: 100,
+      gateDb: -48,
+      rawBypass: false,
+    },
   };
 
   if (storage.activeSet === undefined) storage.activeSet = "ANTI-PC RAZOR";
@@ -35,7 +60,9 @@
   }
 
   return {
-    onLoad() { applyNativeSet(); },
+    onLoad() {
+      applyNativeSet();
+    },
     onUnload() {
       if (!MediaEngineActions) return;
       MediaEngineActions.setInputVolume?.(100);
@@ -45,6 +72,7 @@
     },
     settings() {
       const [, forceUpdate] = React.useReducer((x) => x + 1, 0);
+
       const selectSet = (name) => {
         const cfg = PREBUILT_SETS[name];
         if (!cfg) return;
@@ -61,9 +89,26 @@
         { style: { flex: 1 } },
         React.createElement(
           View,
-          { style: { backgroundColor: "#140b11", padding: 14, margin: 12, borderRadius: 10, borderLeftWidth: 4, borderLeftColor: "#ff2a5f" } },
-          React.createElement(Text, { style: { color: "#fff", fontWeight: "bold", fontSize: 15 } }, "BAZZ B // NATIVE RACK SETS"),
-          React.createElement(Text, { style: { color: "#ff7597", fontSize: 12, marginTop: 4 } }, `Active: ${storage.activeSet} • Gain: ${Math.round(storage.inputVolume)}% • Gate: ${storage.gateDb}dB`)
+          {
+            style: {
+              backgroundColor: "#140b11",
+              padding: 14,
+              margin: 12,
+              borderRadius: 10,
+              borderLeftWidth: 4,
+              borderLeftColor: "#ff2a5f",
+            },
+          },
+          React.createElement(
+            Text,
+            { style: { color: "#fff", fontWeight: "bold", fontSize: 15 } },
+            "BAZZ B // NATIVE RACK SETS"
+          ),
+          React.createElement(
+            Text,
+            { style: { color: "#ff7597", fontSize: 12, marginTop: 4 } },
+            `Active: ${storage.activeSet} • Gain: ${Math.round(storage.inputVolume)}% • Gate: ${storage.gateDb}dB`
+          )
         ),
         React.createElement(
           FormSection,
@@ -86,7 +131,12 @@
             minimumValue: 50,
             maximumValue: 250,
             step: 5,
-            onValueChange: (val) => { storage.inputVolume = val; storage.activeSet = "CUSTOM"; applyNativeSet(); forceUpdate(); },
+            onValueChange: (val) => {
+              storage.inputVolume = val;
+              storage.activeSet = "CUSTOM";
+              applyNativeSet();
+              forceUpdate();
+            },
           }),
           React.createElement(FormSliderRow, {
             label: `Hold Gate Threshold: ${storage.gateDb} dB`,
@@ -94,16 +144,27 @@
             minimumValue: -75,
             maximumValue: -20,
             step: 1,
-            onValueChange: (val) => { storage.gateDb = val; storage.activeSet = "CUSTOM"; applyNativeSet(); forceUpdate(); },
+            onValueChange: (val) => {
+              storage.gateDb = val;
+              storage.activeSet = "CUSTOM";
+              applyNativeSet();
+              forceUpdate();
+            },
           }),
           React.createElement(FormSwitchRow, {
             label: "Raw Mic Bypass (Disable Krisp / AEC / AGC)",
             subLabel: "Prevents Discord from muting or leveling loud peaks",
             value: storage.rawBypass,
-            onValueChange: (val) => { storage.rawBypass = val; storage.activeSet = "CUSTOM"; applyNativeSet(); forceUpdate(); },
+            onValueChange: (val) => {
+              storage.rawBypass = val;
+              storage.activeSet = "CUSTOM";
+              applyNativeSet();
+              forceUpdate();
+            },
           })
         )
       );
     },
   };
 })();
+_p;
