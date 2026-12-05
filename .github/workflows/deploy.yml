@@ -21,7 +21,8 @@ jobs:
             - run: npm install --global pnpm
 
             - name: Install deps
-              run: pnpm install --no-frozen-lockfile --config.strict-peer-dependencies=false
+              run: pnpm install --no-frozen-lockfile --config.strict-dep-builds=false --config.strict-peer-dependencies=false
+              
               
 
             - name: Build plugin(s)
