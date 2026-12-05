@@ -6,7 +6,7 @@
       "name": "Bazz"
     }
   ],
-  "main": "https://githubusercontent.com",
+  "main": "index.js",
   "vendetta": {
     "icon": "ic_voice_chat_24px"
   }
